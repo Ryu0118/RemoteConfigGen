@@ -1,6 +1,6 @@
 # RemoteConfigGen
 
-Firebase Remote Config JSON → type-safe Swift code generation. Configuration-driven naming and
+Firebase Remote Config JSON → type-safe Swift and Kotlin code generation. Configuration-driven naming and
 output shapes (not hardcoded). See README for design rationale and output format.
 
 ## Development workflow
@@ -24,7 +24,8 @@ output shapes (not hardcoded). See README for design rationale and output format
 - Kit is organized by domain, not by layer: `Config/` (`remote-config-gen.yml` parsing), `TemplateParsing/`
   (remoteconfig.json parsing), `TypeMapping/` (valueType → Swift type), `CodeGeneration/`
   (enum/static-let source generation, sharing `EnumSourceBuilder` for the common
-  header/declaration/doc-comment scaffolding)
+  header/declaration/doc-comment scaffolding; `KotlinSourceBuilder` renders the same definitions
+  as Kotlin)
 - Keep README and documentation examples repository-neutral. Use placeholder namespaces, prefixes,
   and keys; do not copy names from a downstream consumer project into this library's documentation.
 - CLI logs through `swift-log` (`Logging` product); `remote-config-gen` (the executable target)

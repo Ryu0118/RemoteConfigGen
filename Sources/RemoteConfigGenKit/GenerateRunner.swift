@@ -18,7 +18,8 @@ public struct GenerateRunner: Sendable {
     }
 
     /// Runs the full sequence from loading `remote-config-gen.yml` through writing the output file.
-    public func run() async throws -> GenerateResult {
+    public func run(options: GenerateOptions = GenerateOptions()) async throws -> GenerateResult {
+        try options.validate()
         let config = try configLoader.load(from: workingDirectory)
         let templatePath = workingDirectory.appending(path: config.input)
         let template = try templateLoader.load(from: templatePath)
@@ -32,12 +33,13 @@ public struct GenerateRunner: Sendable {
             .sorted { $0.key < $1.key }
 
         let partition = try partition(parameters: parameters, namespaces: config.additionalNamespaces)
-        let source = EnumSourceBuilder.build(
+        let source = try source(
+            language: options.language,
             defaults: defaultDefinitions(from: partition.defaultParameters),
             additionalNamespaces: partition.additionalNamespaces,
         )
 
-        let destination = workingDirectory.appending(path: config.output)
+        let destination = destination(output: options.output ?? config.output)
         try fileManager.createDirectory(
             at: destination.deletingLastPathComponent(),
             withIntermediateDirectories: true,
@@ -47,6 +49,23 @@ public struct GenerateRunner: Sendable {
         }
 
         return GenerateResult(parameterCount: template.parameters.count, writtenFiles: [destination])
+    }
+
+    private func source(
+        language: OutputLanguage,
+        defaults: [EnumSourceBuilder.Definition],
+        additionalNamespaces: [EnumSourceBuilder.Definition],
+    ) throws -> String {
+        switch language {
+        case .swift:
+            EnumSourceBuilder.build(defaults: defaults, additionalNamespaces: additionalNamespaces)
+        case let .kotlin(package):
+            try KotlinSourceBuilder.build(package: package, definitions: defaults + additionalNamespaces)
+        }
+    }
+
+    private func destination(output: String) -> URL {
+        output.hasPrefix("/") ? URL(filePath: output) : workingDirectory.appending(path: output)
     }
 
     private func partition(
@@ -95,6 +114,7 @@ public struct GenerateRunner: Sendable {
                     EnumSourceBuilder.Case(
                         name: IdentifierNaming.camelCase(from: key, stripPrefix: config.keyPrefix),
                         rawValue: key,
+                        keyPrefix: config.keyPrefix,
                     )
                 }
             additionalDefinitions.append(.init(name: namespace, cases: cases))
@@ -115,6 +135,7 @@ public struct GenerateRunner: Sendable {
                     EnumSourceBuilder.Case(
                         name: IdentifierNaming.camelCase(from: parameter.key),
                         rawValue: parameter.key,
+                        keyPrefix: nil,
                     )
                 }
             guard !cases.isEmpty else { return nil }
