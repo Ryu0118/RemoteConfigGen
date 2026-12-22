@@ -8,6 +8,8 @@ enum EnumSourceBuilder {
     struct Case {
         let name: String
         let rawValue: String
+        /// Prefix that `name` omits from `rawValue`.
+        let keyPrefix: String?
     }
 
     static func build(defaults: [Definition], additionalNamespaces: [Definition]) -> String {

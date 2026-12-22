@@ -11,6 +11,8 @@ public enum RemoteConfigGenError: Error, LocalizedError, Sendable {
     case additionalNamespaceHasNoMatchingKeys(namespace: String, keyPrefix: String?)
     case additionalNamespaceHasMixedValueTypes(namespace: String)
     case additionalNamespaceOverlaps(namespace: String, key: String)
+    case invalidOptions(reason: String)
+    case invalidKotlinName(reason: String)
 
     /// A message that states the cause and the fix in one sentence.
     public var errorDescription: String? {
@@ -36,6 +38,10 @@ public enum RemoteConfigGenError: Error, LocalizedError, Sendable {
             return "Additional namespace \"\(namespace)\" matches parameters with multiple value types."
         case let .additionalNamespaceOverlaps(namespace, key):
             return "Additional namespace \"\(namespace)\" overlaps another namespace at key \"\(key)\"."
+        case let .invalidOptions(reason):
+            return "Invalid options: \(reason)"
+        case let .invalidKotlinName(reason):
+            return "Cannot generate Kotlin: \(reason)"
         }
     }
 }
