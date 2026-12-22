@@ -46,7 +46,8 @@ enum KotlinSourceBuilder {
         // Class files of names that differ only in case overwrite each other on case-insensitive file systems.
         var seen = Set<String>()
         for name in names {
-            guard KotlinNaming.isIdentifier(name) else {
+            // Kotlin reserves names that consist only of underscores.
+            guard KotlinNaming.isIdentifier(name), name.contains(where: { $0 != "_" }) else {
                 throw RemoteConfigGenError.invalidKotlinName(
                     reason: "the namespace \"\(name)\" is not a valid Kotlin type name.",
                 )
