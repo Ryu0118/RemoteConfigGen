@@ -11,7 +11,7 @@ public struct RemoteConfigTemplateLoader: Sendable {
 
     /// Loads the template at `path`. Throws `.remoteConfigTemplateNotFound` when the file is missing.
     public func load(from path: URL) throws -> RemoteConfigTemplate {
-        guard let data = fileManager.contents(atPath: path.path()) else {
+        guard let data = fileManager.contents(atPath: path.path(percentEncoded: false)) else {
             throw RemoteConfigGenError.remoteConfigTemplateNotFound(path: path)
         }
         do {

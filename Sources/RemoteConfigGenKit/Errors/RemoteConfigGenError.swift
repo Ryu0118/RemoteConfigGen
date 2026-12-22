@@ -18,16 +18,16 @@ public enum RemoteConfigGenError: Error, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case let .configNotFound(directory):
-            return "No remote-config-gen.yml found in \(directory.path()). Create one with `input` and `output`."
+            return "No remote-config-gen.yml found in \(directory.filePath). Create one with `input` and `output`."
         case let .invalidConfig(reason):
             return "remote-config-gen.yml is invalid: \(reason)"
         case let .remoteConfigTemplateNotFound(path):
-            return "Remote Config template not found at \(path.path()). Check remote-config-gen.yml's `input` path, "
+            return "Remote Config template not found at \(path.filePath). Check remote-config-gen.yml's `input` path, "
                 + "or run `firebase remoteconfig:get` to fetch a fresh template."
         case let .invalidRemoteConfigTemplate(reason):
             return "Remote Config template is invalid: \(reason)"
         case let .writeFailed(path):
-            return "Failed to write generated code to \(path.path()). Check that the output directory is writable."
+            return "Failed to write generated code to \(path.filePath). Check that the output directory is writable."
         case let .duplicateAdditionalKey(key):
             return "An `additional_keys` entry contains \"\(key)\", but that key already exists in the "
                 + "Remote Config template."
@@ -43,5 +43,12 @@ public enum RemoteConfigGenError: Error, LocalizedError, Sendable {
         case let .invalidKotlinName(reason):
             return "Cannot generate Kotlin: \(reason)"
         }
+    }
+}
+
+private extension URL {
+    /// The path as it is written on disk, without percent-encoding.
+    var filePath: String {
+        path(percentEncoded: false)
     }
 }

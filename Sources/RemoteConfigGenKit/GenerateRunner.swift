@@ -39,12 +39,13 @@ public struct GenerateRunner: Sendable {
             additionalNamespaces: partition.additionalNamespaces,
         )
 
-        let destination = destination(output: options.output ?? config.output)
+        let destination = destination(configuredOutput: config.output, override: options.output)
         try fileManager.createDirectory(
             at: destination.deletingLastPathComponent(),
             withIntermediateDirectories: true,
         )
-        guard fileManager.createFile(atPath: destination.path(), contents: Data(source.utf8)) else {
+        let path = destination.path(percentEncoded: false)
+        guard fileManager.createFile(atPath: path, contents: Data(source.utf8)) else {
             throw RemoteConfigGenError.writeFailed(path: destination)
         }
 
@@ -64,8 +65,11 @@ public struct GenerateRunner: Sendable {
         }
     }
 
-    private func destination(output: String) -> URL {
-        output.hasPrefix("/") ? URL(filePath: output) : workingDirectory.appending(path: output)
+    /// Only the command-line override can be absolute. `output` in the configuration has always been
+    /// relative to the config directory, even with a leading slash.
+    private func destination(configuredOutput: String, override: String?) -> URL {
+        guard let override else { return workingDirectory.appending(path: configuredOutput) }
+        return override.hasPrefix("/") ? URL(filePath: override) : workingDirectory.appending(path: override)
     }
 
     private func partition(

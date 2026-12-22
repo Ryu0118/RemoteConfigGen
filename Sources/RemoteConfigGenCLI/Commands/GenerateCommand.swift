@@ -37,7 +37,7 @@ extension RemoteConfigGenCommand {
                 logger.warning("\(message)")
             } else {
                 for file in result.writtenFiles {
-                    logger.info("Generated \(file.path())")
+                    logger.info("Generated \(file.path(percentEncoded: false))")
                 }
             }
         }

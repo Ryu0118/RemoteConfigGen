@@ -13,7 +13,7 @@ public struct ConfigLoader: Sendable {
     /// Loads `directory/remote-config-gen.yml`.
     public func load(from directory: URL) throws -> GeneratorConfig {
         let configPath = directory.appending(path: "remote-config-gen.yml")
-        guard let data = fileManager.contents(atPath: configPath.path()) else {
+        guard let data = fileManager.contents(atPath: configPath.path(percentEncoded: false)) else {
             throw RemoteConfigGenError.configNotFound(directory: directory)
         }
         guard let yamlString = String(data: data, encoding: .utf8) else {

@@ -212,6 +212,18 @@ public object RemoteConfigKeys {
         MAINTENANCE_MODE("maintenanceMode"),
     }
 
+    public enum class StringKeys(public val key: String) {
+        FORCE_UPDATE_VERSION("forceUpdateVersion"),
+    }
+
+    public enum class NumberKeys(public val key: String) {
+        MAX_UPLOAD_SIZE_MB("maxUploadSizeMb"),
+    }
+
+    public enum class JSONKeys(public val key: String) {
+        BLOCKED_WORDS("blockedWords"),
+    }
+
     public enum class CustomNamespace(public val key: String) {
         EXAMPLE("custom_example"),
         GENERATED_ONLY("custom_generatedOnly"),
