@@ -246,6 +246,34 @@ struct KotlinNamingRulesTests {
         #expect(reason.lowercased().contains("custom"))
     }
 
+    // kills: accepting a name made only of underscores, which Kotlin reserves
+    @Test("a namespace named only with underscores is rejected", arguments: ["_", "__"])
+    func underscoreOnlyNamespace(name: String) async throws {
+        let fixture = try GenerationFixture(
+            parameters: Self.allGroups,
+            namespaces: [.init(name: name, keyPrefix: "custom_")],
+        )
+        defer { fixture.remove() }
+
+        let reason = try await fixture.invalidKotlinNameReason()
+
+        #expect(reason.contains(name))
+    }
+
+    // kills: rejecting any name that merely starts with an underscore
+    @Test("underscores next to other characters are accepted", arguments: ["_a", "__1"])
+    func namespaceWithUnderscoresAndOtherCharacters(name: String) async throws {
+        let fixture = try GenerationFixture(
+            parameters: Self.allGroups,
+            namespaces: [.init(name: name, keyPrefix: "custom_")],
+        )
+        defer { fixture.remove() }
+
+        let source = try await fixture.generateKotlin()
+
+        #expect(source.contains("public enum class \(name)(public val key: String) {"))
+    }
+
     // kills: rejecting soft keywords or other letter case, or comparing `String` case-insensitively
     @Test("harmless namespace names are accepted", arguments: [
         "string", "Object", "data", "enum", "_Internal", "Strings", "Boolean",

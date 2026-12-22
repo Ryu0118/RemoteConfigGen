@@ -52,6 +52,7 @@ struct GenerateOptionsTests {
         "com.example.enum.open.by.get",
         "com.In.Object",
         "com.example.inner.classes",
+        "com._",
     ])
     func validPackages(package: String) throws {
         let options = try GenerateOptions(language: "kotlin", kotlinPackage: package, output: "Keys.kt")
